@@ -1,5 +1,7 @@
 package project.nexux.DAO;
 
+import java.util.Iterator;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +22,11 @@ public class UsersDAOImpl implements UserDAO{
 	@Override
 	public void registerUser(Users users) {
 		userRepository.save(users);
+	}
+
+	@Override
+	public Iterator<Users> getListOfUsers() {
+		return userRepository.findAll().iterator();
 	}
 
 }
