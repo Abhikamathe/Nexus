@@ -14,7 +14,7 @@ import io.jsonwebtoken.security.Keys;
 
 public class JwtUtil {
 	private final String SECRETKEY = "a66c617baefdaa66b62441459ce783da6b17ae4add6bd2f38a50b347bf92cfc5ede49c8ef83d6fd93ff39e4e8e48adaef9de960d929d1573c1dc14c135c91b72";
-	private final long EXPIRATION = 1000*200;
+	private final long EXPIRATION = 1000*2000;
 	
 	private Key getSignKey() {
 	

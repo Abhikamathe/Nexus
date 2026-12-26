@@ -46,16 +46,4 @@ public class UsersControllers {
 		return usersService.getListOfUsers();
 	}
 	
-	@PostMapping("/register")
-	public String registerUser(@RequestParam("username") String userName, @RequestParam("password")String password, @RequestParam("name")String name, @RequestParam("email")String email)
-	{
-		UsersDTO usersDTO = new UsersDTO();
-		String encodedPassword = passwordEncoder.encode(password);
-		usersDTO.setUsername(userName);
-		usersDTO.setName(name);
-		usersDTO.setEmail(email);
-		usersDTO.setPassword(encodedPassword);
-		usersService.registerUser(usersDTO);
-		return "success";
-	}
 }
