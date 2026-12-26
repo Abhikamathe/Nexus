@@ -8,15 +8,14 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import project.nexux.service.AuthenticateService;
 
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter{
@@ -33,32 +32,39 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
 		final String header = request.getHeader("Authorization");
 		String token = null;
 		String userName = null;
-		
-		if(StringUtils.hasText(header)&& header.startsWith("Bearer ")) {
-			token = header.substring(7);
-			try {
-				userName = jwtUtil.extractuserName(token);
-				System.out.println("doFilterInternal username "+ userName);
-			} catch (Exception e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+		Cookie cookie[] = request.getCookies();
+		if(cookie!=null) {
+			for(int i =0;i<cookie.length;i++) {
+				if(cookie[i].getName().equals("JwtToken")) {
+					String tokenName = cookie[i].getName();
+					String jwtToken = cookie[i].getValue();
+					
+					try {
+						userName = jwtUtil.extractuserName(jwtToken);
+						System.out.println("doFilterInternal username "+ userName);
+					} catch (Exception e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
+					
+					if(userName != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+						UserDetails userDetails = authenticateService.loadUserByUsername(userName);
+						if(jwtUtil.validateToken(userDetails.getUsername(), jwtToken)) {
+							UsernamePasswordAuthenticationToken authToken = 
+									new UsernamePasswordAuthenticationToken(userDetails,null,userDetails.getAuthorities());
+							
+							authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+							SecurityContextHolder.getContext().setAuthentication(authToken);
+							
+						}
+					}
+					
+					
+				}
 			}
+		}else {
 		}
-		
-		if(userName != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-			UserDetails userDetails = authenticateService.loadUserByUsername(userName);
-			if(jwtUtil.validateToken(userDetails.getUsername(), token)) {
-				UsernamePasswordAuthenticationToken authToken = 
-						new UsernamePasswordAuthenticationToken(userDetails,null,userDetails.getAuthorities());
-				
-				authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-				SecurityContextHolder.getContext().setAuthentication(authToken);
-				
-			}
-		}
-		
 		filterChain.doFilter(request, response);
-		
 	}
 
 }
