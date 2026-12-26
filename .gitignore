@@ -1,7 +1,21 @@
-﻿.metadata/
-.settings/
-.classpath
-.project
+﻿# React
+node_modules/
+dist/
+
+# Java / Maven
 target/
-bin/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local configuration
+application-local.properties
+
+# Logs
 *.log
+
+# IDE files
+.metadata/
+.settings/
