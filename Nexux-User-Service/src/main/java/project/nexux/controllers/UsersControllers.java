@@ -34,11 +34,6 @@ public class UsersControllers {
 	@Autowired
 	JwtUtil jwtUtil;
 	
-	@RequestMapping("/isUserExists")
-	public boolean authenticateUser(@RequestParam("username")String userName,@RequestParam("password")String passWord) {
-		return usersService.isUserExists(userName, passWord);
-	}
-	
 	
 	
 	@GetMapping("/getAllUsers")

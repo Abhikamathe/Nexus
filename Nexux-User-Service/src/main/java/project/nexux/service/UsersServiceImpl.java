@@ -6,9 +6,9 @@ import java.util.List;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-import ch.qos.logback.core.joran.util.beans.BeanUtil;
 import project.nexux.DAO.UserDAO;
 import project.nexux.DTO.UsersDTO;
 import project.nexux.entity.Users;
@@ -18,10 +18,22 @@ public class UsersServiceImpl implements UsersService{
 	
 	@Autowired
 	UserDAO usersDao;
+	@Autowired
+	StringRedisTemplate redisTemplate;
+	
 	
 	@Override
-	public boolean isUserExists(String userName, String passWord) {
-		return usersDao.isUserExists(userName, passWord);
+	public boolean forgotPassword(String userName,String newPassword ,String OTP) {
+		String key = "user:"+userName;
+		String value = redisTemplate.opsForValue().get(key);
+		System.out.println(value);
+		System.out.println("forgot fired");
+		if(OTP.equals(value)) {
+			System.out.println("key deleted");
+			redisTemplate.delete(key);
+			return usersDao.forgotPassword(userName,newPassword);
+		}
+		return false;
 	}
 
 	@Override

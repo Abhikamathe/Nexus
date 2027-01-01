@@ -6,7 +6,7 @@ import project.nexux.DTO.UsersDTO;
 
 public interface UsersService {
 	
-	public boolean isUserExists(String userName,String passWord);
+	public boolean forgotPassword(String userName,String newPassword ,String OTP);
 	public void registerUser(UsersDTO userDTO);
 	public Iterator<UsersDTO> getListOfUsers();
 	
