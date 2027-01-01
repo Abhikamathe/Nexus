@@ -1,8 +1,10 @@
 package project.nexux.DAO;
 
 import java.util.Iterator;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import project.nexux.entity.Users;
@@ -15,8 +17,12 @@ public class UsersDAOImpl implements UserDAO{
 	UserRepository userRepository;
 	
 	@Override
-	public boolean isUserExists(String userName, String passWord) {
-		return userRepository.existsById(userName);
+	public boolean forgotPassword(String username,String newPassword) {
+		 if(userRepository.updatePassword(username, newPassword)==1) {
+			 return true;
+		 }else {
+			 return false;
+		 }
 	}
 
 	@Override
@@ -27,6 +33,11 @@ public class UsersDAOImpl implements UserDAO{
 	@Override
 	public Iterator<Users> getListOfUsers() {
 		return userRepository.findAll().iterator();
+	}
+
+	@Override
+	public boolean isUserExists(String UserName) {
+		return userRepository.existsById(UserName);
 	}
 
 }

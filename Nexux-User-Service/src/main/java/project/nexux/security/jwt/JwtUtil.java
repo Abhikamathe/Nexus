@@ -18,8 +18,8 @@ public class JwtUtil {
 	private final String SECRETKEYREFRESHTOKEN = "b96922b229b03675a1324e043c4b86e54703cc58432f12a2ffc3b0c88ff1c01ffc0d68c8ce6fa4e62bcc82d8a42cf62f1af6c0bae0828fcd83147a8d4b09e1c4";
 
 	// Short expiration for testing
-	private final long EXPIRATION = 30 * 1000L;
-	private final long EXPIRATION_REFRESH_KEY = 5 * 60 * 1000L;
+	private final long EXPIRATION = 300 * 1000L;
+	private final long EXPIRATION_REFRESH_KEY = 5 * 600 * 1000L;
 
 	private SecretKey getSignKey() {
 		return Keys.hmacShaKeyFor(Decoders.BASE64.decode(SECRETKEY));

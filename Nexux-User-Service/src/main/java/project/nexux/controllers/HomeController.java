@@ -18,6 +18,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import project.nexux.DTO.UsersDTO;
 import project.nexux.security.jwt.JwtUtil;
+import project.nexux.service.OtpService;
 import project.nexux.service.UsersService;
 
 @RestController
@@ -38,6 +39,9 @@ public class HomeController {
 	
 	@Autowired
 	JwtUtil jwtUtil;
+	
+	@Autowired
+	OtpService otpService;
 	
 //	@PostMapping("/home")
 //	public ModelAndView home() {
@@ -76,7 +80,7 @@ public class HomeController {
 						Cookie responseCookie = new Cookie("JwtToken", jwtUtil.generateToken(userName));
 						responseCookie.setSecure(true);
 						responseCookie.setHttpOnly(true);
-						responseCookie.setMaxAge(30);
+						responseCookie.setMaxAge(300);
 						responseCookie.setPath("/");
 						serveletResponse.addCookie(responseCookie);
 						return;
@@ -90,6 +94,31 @@ public class HomeController {
 		}
 	}
 	
+	@GetMapping("/getotp")
+	public String getOtp(@RequestParam("username")String userName) {
+		String otp = otpService.generateOtp(userName);
+		if(otp!=null) {
+			return otp+" OTP WILL BE VALID FOR 5 MINUTES";
+		}else {
+			return "Failed";
+		}
+		
+		
+	}
+	
+	
+	@RequestMapping("/forgotpassword")
+	public String forgotPassword(@RequestParam("username")String userName,@RequestParam("otp")String OTP, @RequestParam("newPassword")String newPassword) {
+		
+		if( usersService.forgotPassword(userName, passwordEncoder.encode(newPassword), OTP)) {
+			serveletResponse.addHeader("Set-Cookie", "JwtToken=; Max-Age=0; Path=/; HttpOnly; Secure");
+			serveletResponse.addHeader("Set-Cookie", "JwtRefreshToken=; Max-Age=0; Path=/home/refresh; HttpOnly; Secure");
+			return "Success Login again";
+		}else {
+			return "Failed! Check Otp Or Username";
+		}
+	}
+	
 	@PostMapping("/login")
 	public String token(@RequestParam("username")String userName, @RequestParam("password") String passWord){
 		Authentication authentication =
@@ -98,14 +127,14 @@ public class HomeController {
 			Cookie cookie = new Cookie("JwtToken", jwtUtil.generateToken(userName));
 			cookie.setSecure(true);
 			cookie.setHttpOnly(true);
-			cookie.setMaxAge(30);
+			cookie.setMaxAge(300);
 			cookie.setPath("/");
 			serveletResponse.addCookie(cookie);
 			
 			Cookie refreshCookie= new Cookie("JwtRefreshToken", jwtUtil.generateRefreshToken(userName));
 			refreshCookie.setSecure(true);
 			refreshCookie.setHttpOnly(true);
-			refreshCookie.setMaxAge(300);
+			refreshCookie.setMaxAge(3000);
 			refreshCookie.setPath("/home/refresh");
 			serveletResponse.addCookie(refreshCookie);
 			
